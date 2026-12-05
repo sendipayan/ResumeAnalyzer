@@ -111,7 +111,7 @@ RESUME_DOMAIN_ALLOWLIST = [
 
 
 if MAX_PDF_MB <= 0:
-    MAX_PDF_MB = 5
+    MAX_PDF_MB = 10
     MAX_PDF_BYTES = MAX_PDF_MB * 1024 * 1024
 
 # Request-count rate limiting is disabled.
