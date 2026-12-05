@@ -1,3 +1,4 @@
+
 name: Build and Push to ECR
 
 on:
@@ -7,6 +8,7 @@ on:
     paths-ignore:
       - README.md
       - .github/**
+      - LICENSE
 
 permissions:
   id-token: write
@@ -40,15 +42,18 @@ jobs:
       - name: Build Docker image
         run: |
           docker build \
+            --platform linux/amd64 \
+            --provenance=false \
             -t ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }} .
 
       - name: Push Docker image
         run: |
           docker push \
             ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+
       - name: Deploy to Lambda
         run: |
           aws lambda update-function-code \
-          --function-name resume-analyzer \
-          --image-uri ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }} \
-          --publish
+            --function-name resume-analyzer \
+            --image-uri ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }} \
+            --publish
